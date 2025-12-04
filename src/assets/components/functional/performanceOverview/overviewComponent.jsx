@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState, useContext, useMemo } from "react";
-import { Button } from "@mui/material";
+import React, { useEffect } from "react";
+import { useContext,useMemo } from "react";
 import OverviewFunnelChart from "./overview/overviewFunnelChart";
 import MuiDataTableComponent from "../../common/muidatatableComponent";
 import overviewContext from "../../../../store/overview/overviewContext";
@@ -8,22 +8,15 @@ import ColumnPercentageDataComponent from "../../common/columnPercentageDataComp
 import GoalComponent from "./overview/goalComponent";
 import ErrorBoundary from "../../common/erroBoundryComponent";
 import OnePercentageDataComponent from "../../common/onePercentageComponent";
-import AiAllInsightData from "./overview/AiAllInsightData";
 
 const OverviewComponent = () => {
     
     const dataContext = useContext(overviewContext)
-    const { overviewData, getOverviewData, getBrandsData, dateRange, campaignName, formatDate } = dataContext
+    const { overviewData, getOverviewData,getBrandsData, dateRange,campaignName, formatDate } = dataContext
+    //const { dateRange, getBrandsData, brands, formatDate, campaignName } = useContext(overviewContext)
     const { brands } = dataContext;
     const [searchParams] = useSearchParams();
     const operator = searchParams.get("operator");
-    const [showInsightsPanel, setShowInsightsPanel] = useState(false);
-    
-    // Get selectedBrand from URL params like KeywordsComponent
-    const selectedBrand = searchParams.get("brand") || "protinex Cosmetics";
-    
-    // Add ref to handle abort controller for API calls
-    const abortControllerRef = useRef(null);
 
     const CategoryColumnsAmazon = [
         { field: "portfolio_name", headerName: "CATEGORY", minWidth: 150 },
@@ -185,85 +178,69 @@ const OverviewComponent = () => {
         
     ];
 
-    const CategoryColumnsBlinkit = [
-    {
-        field: "campaign_tags", // Changed from "Campaign_Type"
-        headerName: "CAMPAIGN TAGS",
-        minWidth: 200,
-    },
-    {
-        field: "estimated_budget_consumed_x", // Changed from "Spend"
-        headerName: "SPEND",
-        minWidth: 150,
-        type: "number", 
-        align: "left",
-        headerAlign: "left",
-    },
-    {
-        field: "direct_atc_x", // This represents clicks (add to cart actions)
-        headerName: "CLICKS",
-        minWidth: 150,
-        type: "number", 
-        align: "left",
-        headerAlign: "left",
-    },
-    {
-        field: "impressions_x", // Changed from "Impressions"
-        headerName: "IMPRESSIONS",
-        minWidth: 150,
-        type: "number", 
-        align: "left",
-        headerAlign: "left",
-    },
-    {
-        field: "total_sales_x", // Changed from "Sales"
-        headerName: "SALES",
-        minWidth: 150,
-        type: "number", 
-        align: "left",
-        headerAlign: "left",
-    },
-    {
-        field: "direct_quantities_sold_x", // This represents orders
-        headerName: "ORDERS",
-        minWidth: 150,
-        type: "number", 
-        align: "left",
-        headerAlign: "left",
-    },
-    {
-        field: "roas_x", // Changed from "ROI"
-        headerName: "ROAS", // Consider changing header to match field
-        minWidth: 150,
-        type: "number", 
-        align: "left",
-        headerAlign: "left",
-    },
-   
-    {
-        field: "cpm_x", // Changed from "CPM"
-        headerName: "CPM",
-        minWidth: 150,
-        type: "number", 
-        align: "left",
-        headerAlign: "left",
-    },
-   
-  
-    {
-        field: "acos_x", // Changed from "ACOS"
-        headerName: "ACOS",
-        minWidth: 150,
-        type: "number", 
-        align: "left",
-        headerAlign: "left",
-    },
-];
+     const CategoryColumnsBlinkit = [
+        {
+            field: "campaign_tags",
+            headerName: "CAMPAIGN TAGS",
+            minWidth: 200,
+           
+        },
+        {
+            field: "estimated_budget_consumed_x",
+            headerName: "SPEND",
+            minWidth: 150,
+           
+        },
+         {
+            field: "impressions_x",
+            headerName: "IMPRESSIONS",
+            minWidth: 150,
+           
+        },
+         {
+            field: "total_sales_x",
+            headerName: "SALES",
+            minWidth: 150,
+            type: "number", align: "left",
+            headerAlign: "left",
+
+        },
+          
+         {
+            field: "direct_quantities_sold_x",
+            headerName: "DIRECT ORDERS",
+            minWidth: 150,
+            type: "number", align: "left",
+            headerAlign: "left",
+
+        },
+         {
+            field: "roas_x",
+            headerName: "ROAS",
+            minWidth: 150,
+            type: "number", align: "left",
+            headerAlign: "left",
+
+        },
+         {
+            field: "direct_atc_x",
+            headerName: "ATC",
+            minWidth: 150,
+            type: "number", align: "left",
+            headerAlign: "left",
+
+        },
+    
+
+      
+        
+    ];
+
 
     const CategoryColumnsSwiggy = [
-        { field: "category", headerName: "CATEGORY", minWidth: 150 },
+        { field: "campaign_tags", headerName: "CATEGORY", minWidth: 150 },
         {
-            field: "impressions_x",
+            field: "impressions",
             headerName: "IMPRESSIONS",
             minWidth: 150,
             type: "number",
@@ -271,15 +248,22 @@ const OverviewComponent = () => {
             headerAlign: "left",
         },
         {
-            field: "clicks_x",
+            field: "clicks",
             headerName: "CLICKS",
+            minWidth: 150,
+            type: "number", align: "left",
+            headerAlign: "left",
+        },
+         {
+            field: "orders",
+            headerName: "ORDERS",
             minWidth: 150,
             type: "number", align: "left",
             headerAlign: "left",
         },
         
         {
-            field: "spends_x",
+            field: "spend",
             headerName: "SPENDS",
             minWidth: 150,
             type: "number", align: "left",
@@ -287,7 +271,7 @@ const OverviewComponent = () => {
 
         },
         {
-            field: "sales_x",
+            field: "revenue",
             headerName: "SALES",
             minWidth: 150,
             type: "number", align: "left",
@@ -325,6 +309,14 @@ const OverviewComponent = () => {
             type: "number", align: "left",
             headerAlign: "left",
         },
+         {
+            field: "aov",
+            headerName: "AOV",
+            minWidth: 150,
+            type: "number", align: "left",
+            headerAlign: "left",
+        },
+        
        
         /*{
             field: "acos",
@@ -468,29 +460,12 @@ const OverviewComponent = () => {
             return [];
         }, [operator, brands]);
 
-    // Modified useEffect to include selectedBrand and handle abort controller
+
     useEffect(() => {
-        if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
+        if (localStorage.getItem("accessToken")) {
+            getOverviewData();
         }
-
-        const timeout = setTimeout(() => {
-            if (localStorage.getItem("accessToken")) {
-                getOverviewData();
-            }
-        }, 100);
-
-        return () => {
-            if (abortControllerRef.current) {
-                abortControllerRef.current.abort();
-            }
-            clearTimeout(timeout);
-        }
-    }, [operator, dateRange, getOverviewData]); // <-- Remove selectedBrand from dependencies
-
-    const handleRefresh = () => {
-        getOverviewData(true);
-    };
+    }, [operator, dateRange, getOverviewData]);
 
     const CTRWidget = ({ firstHeadingText, firstHeadingData, secondHeadingText, secondHeadingData, isSecondHeadingRequired = true }) => {
         return (
@@ -573,26 +548,6 @@ const OverviewComponent = () => {
                             </div>
                         </div>
                         <div className="agrregated-shadow-box-con aggregated-view-con mt-4">
-                            <div className="px-3 py-2 d-flex justify-content-end align-items-center gap-2">
-                                <Button variant="contained" size="small" onClick={handleRefresh}>Refresh</Button>
-                                {/* <button
-                                    onClick={() => setShowInsightsPanel(true)}
-                                    className="btn btn-light rounded-pill px-3 py-2 small shadow-sm d-flex align-items-center gap-1"
-                                    style={{ display: 'flex', alignItems: 'center' }}
-                                >
-                                   
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#222e3c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M9 18h6" />
-                                        <path d="M10 22h4" />
-                                        <path d="M12 2a6 6 0 0 0-4 10c0 2 1 3 1 3h6s1-1 1-3a6 6 0 0 0-4-10z" />
-                                    </svg>
-                                    <span style={{ fontSize: 13 }}>AI Insights</span>
-                                </button>*/}
-                                <AiAllInsightData
-                                    show={showInsightsPanel}
-                                    onClose={() => setShowInsightsPanel(false)}
-                                />
-                            </div>
                             <div className="px-3 py-2 border-bottom">
                                 <div className="row">
                                     <div className="col-lg-6">

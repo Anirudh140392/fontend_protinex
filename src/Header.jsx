@@ -4,33 +4,16 @@ import SelectFieldComponent from "./assets/components/molecules/selectFieldCompo
 import HamburgerMenuIcon from "./assets/icons/header/hamburgerMenuIcon";
 import ShareIcon from "./assets/icons/header/shareIcon";
 import { OPERATOR } from "./assets/lib/constant/index";
-import { useNavigate, useLocation, useSearchParams } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import CustomDateRangePicker from "./assets/components/molecules/customDateRangePicker";
-import { Box, Button, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import overviewContext from "./store/overview/overviewContext";
 
 const Header = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const operatorType = searchParams.get("operator") || "";
-  const brandType = searchParams.get("brand") || "";
+  const queryParams = new URLSearchParams(window.location.search);
+  const operatorType = queryParams.get("operator") || "";
   const navigate = useNavigate();
   const location = useLocation();
-
-  // Brand account combinations
-  const accountCombinations = [
-   { "brand": "Quench Botanics"},
-        { "brand": "protinex Cosmetics"},
-         { "brand": "protinex POP"}
-  ];
-
-  // Available operators - Flipkart, Zepto, and Blinkit
-  const availableOperators = ["Blinkit"];
-
-  // Get unique brands for dropdown
-  const uniqueBrands = React.useMemo(() => {
-    const brands = [...new Set(accountCombinations.map(combo => combo.brand))];
-    return brands.sort();
-  }, []);
 
   const getPageHeading = () => {
     const path = location.pathname.replace("/", "");
@@ -46,66 +29,23 @@ const Header = () => {
     dateRange: [{ startDate: new Date(), endDate: new Date() }],
   };
 
-  // Initial state is undefined/empty instead of having a default operator
   const [showSelectedOperator, setShowSelectedOperator] = useState(
-    operatorType || ""
+    operatorType ? operatorType : OPERATOR.Blinkit
   );
-  const [selectedBrand, setSelectedBrand] = useState(brandType || "");
-
   const [showHeaderLogo, setShowHeaderLogo] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
 
-  // Update URL when operator changes
   useEffect(() => {
-    const newSearchParams = new URLSearchParams(searchParams);
-    if (showSelectedOperator) {
-      newSearchParams.set("operator", showSelectedOperator);
-    } else {
-      newSearchParams.delete("operator");
-    }
-    setSearchParams(newSearchParams);
+    navigate(`${window.location.pathname}?operator=${showSelectedOperator}`);
   }, [showSelectedOperator]);
 
-  // Handle brand selection change
-  const handleBrandChange = (event) => {
-    const brandValue = event.target.value;
-    setSelectedBrand(brandValue);
-    
-    const newSearchParams = new URLSearchParams(searchParams);
-    if (brandValue) {
-      newSearchParams.set('brand', brandValue);
-    } else {
-      newSearchParams.delete('brand');
-    }
-    setSearchParams(newSearchParams);
-  };
+  {/*useEffect(() => {
+    const queryParams = new URLSearchParams(location.search);
+    const operatorType = queryParams.get("operator") || OPERATOR.AMAZON;
+    setShowSelectedOperator(operatorType);
+  }, [location.search]);*/}
 
-  // Initialize from URL params
-  useEffect(() => {
-    const operator = searchParams.get("operator");
-    const brand = searchParams.get("brand");
-    
-    if (operator) {
-      setShowSelectedOperator(operator);
-    }
-    if (brand) {
-      setSelectedBrand(brand);
-    }
-  }, [searchParams]);
-
-  // Check if brand dropdown should be shown
-  const shouldShowBrandDropdown = () => {
-    const isZeptoOperator = showSelectedOperator === "Zepto";
-    const isValidPage = location.pathname === "/" ||
-      location.pathname === "/performance-overview" ||
-      location.pathname === "/campaigns" ||
-      location.pathname === "/keywords" ||
-      location.pathname === "/products";
-    
-    return isZeptoOperator && isValidPage;
-  };
-
-  const options = [{ label: "protineX", value: "protineX" }];
+  const options = [{ label: "ProtineX", value: "ProtineX" }];
 
   const onHamburgerClick = () => {
     let sideNavMain = document.getElementsByClassName(
@@ -150,71 +90,36 @@ const Header = () => {
           </div>
         </div>
         <div className="d-flex actions-con">
-          {/* Operator Dropdown */}
+          {/*<button className="btn btn-white border h-100">
+            <ShareIcon iconWidth="15" iconHeight="15" iconColor="#000" />
+  </button>*/}
           <Dropdown className="operator-selected-tab">
             <Dropdown.Toggle variant="white" id="dropdown-basic">
-              {showSelectedOperator || "Select Platform"}
+              {showSelectedOperator}
             </Dropdown.Toggle>
+
             <Dropdown.Menu>
-              {availableOperators.map((operator) => (
-                <OperatorList
-                  key={operator}
-                  showSelectedOperator={showSelectedOperator}
-                  setShowSelectedOperator={setShowSelectedOperator}
-                  selectedOperator={operator}
-                />
-              ))}
+
+            
+             
+               <OperatorList
+                showSelectedOperator={showSelectedOperator}
+                setShowSelectedOperator={setShowSelectedOperator}
+                selectedOperator={OPERATOR.BLINKIT}
+              />
+               <OperatorList
+                showSelectedOperator={showSelectedOperator}
+                setShowSelectedOperator={setShowSelectedOperator}
+                selectedOperator={OPERATOR.ZEPTO}
+              />
+              
+
+              
+            
+               
+              
             </Dropdown.Menu>
           </Dropdown>
-
-          {/* Brand Dropdown - only show when operator is Zepto and on specific pages */}
-          {shouldShowBrandDropdown() && (
-            <Box sx={{ minWidth: 200, mx: 1 }}>
-              <FormControl fullWidth size="small">
-                <InputLabel
-                  id="brand-select-label"
-                  sx={{
-                    fontSize: '0.875rem',
-                    backgroundColor: 'white',
-                    px: 0.5
-                  }}
-                >
-                  Select Brand
-                </InputLabel>
-                <Select
-                  labelId="brand-select-label"
-                  id="brand-select"
-                  value={selectedBrand}
-                  label="Select Brand"
-                  onChange={handleBrandChange}
-                  sx={{
-                    height: '36px',
-                    backgroundColor: 'white',
-                    '& .MuiOutlinedInput-notchedOutline': {
-                      borderColor: '#ddd',
-                    },
-                    '&:hover .MuiOutlinedInput-notchedOutline': {
-                      borderColor: '#0081ff',
-                    },
-                    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                      borderColor: '#0081ff',
-                    }
-                  }}
-                >
-                  <MenuItem value="">
-                    <em>All Brands</em>
-                  </MenuItem>
-                  {uniqueBrands.map((brand) => (
-                    <MenuItem key={brand} value={brand}>
-                      {brand}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Box>
-          )}
-
-          {/* Client Select */}
           <SelectFieldComponent
             isFieldLabelRequired={false}
             areaLabel="user-detail"
@@ -223,10 +128,9 @@ const Header = () => {
             options={options}
             onChange={(e) => setUserCountryData(e.target.value)}
           />
-
-          {/* Date Picker */}
           <div className="col text-end position-relative">
             <Box className="d-inline-flex align-items-center gap-2">
+              {/* Toggle Button */}
               <Button
                 variant="contained"
                 sx={{ color: "#0081ff", background: "#0081ff1a" }}
@@ -250,7 +154,8 @@ const Header = () => {
 };
 
 const OperatorList = (props) => {
-  const { setShowSelectedOperator, selectedOperator } = props;
+  const { setShowSelectedOperator, selectedOperator } =
+    props;
   return (
     <Dropdown.Item onClick={() => setShowSelectedOperator(selectedOperator)}>
       {selectedOperator}

@@ -56,9 +56,7 @@ const OverviewState = (props) => {
         try {
             let url = `${host}/protinex/${endpoint}?start_date=${startDate}&end_date=${endDate}&platform=${operator}`;
             // Only add brand_name parameter if a specific brand is selected (not empty string)
-            if (selectedBrand && selectedBrand.trim() !== "") {
-                url += `&brand_name=${encodeURIComponent(selectedBrand)}`;
-            }
+           
             const cacheKey = `cache:GET:${url}`;
 
             const cached = getCache(cacheKey);
@@ -155,9 +153,7 @@ const OverviewState = (props) => {
 
         let url = `${host}/protinex/home?start_date=${startDate}&end_date=${endDate}&platform=${operator}${ts}`;
         // Only add brand_name parameter if a specific brand is selected (not empty string)
-        if (selectedBrand && selectedBrand.trim() !== "") {
-            url += `&brand_name=${encodeURIComponent(selectedBrand)}`;
-        }
+        
         const cacheKey = `cache:GET:${url}`;
 
         try {
